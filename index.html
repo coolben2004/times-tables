@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Times table flashcards</title>
-<meta name="claude:search" content="Simple times table flashcards for children on a phone. Pick a table from 1 to 20, type the answer on a big number pad or tap the card to see it, then press I knew it or Practise again. Ends with a well done screen and stars. Works offline as a single file. Finished tables earn stickers for a sticker book. A cheerful orange character called Pip cheers the child on with confetti and streaks. Sounds can be switched between fun, arcade style and off. Also called a multiplication flashcard game.">
+<meta name="claude:search" content="Simple times table flashcards for children on a phone. Tables 1 to 5 are free and a one-off grown-up unlock opens tables up to 20. Pick a table, type the answer on a big number pad or tap the card to see it, then press I knew it or Practise again. Ends with a well done screen and stars. Works offline as a single file. Finished tables earn stickers for a sticker book. A cheerful orange character called Pip cheers the child on with confetti and streaks. Sounds can be switched between fun, arcade style and off. Also called a multiplication flashcard game.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffe58a">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -66,6 +66,7 @@ h1{font-size:clamp(30px,9vw,44px);line-height:1.05;margin:8px 0 0;text-align:cen
   <div class="buddy"><div class="pip pipbox" id="pipHome"></div><div class="bubble" id="homeSay">Hi, I'm Pip! Pick a times table and let's play.</div></div>
   <div class="grid" id="grid"></div>
   <button class="btn book" id="bookBtn">My sticker book</button>
+  <button class="small" id="unlockBtn" style="min-height:48px">Grown-ups: unlock all tables</button>
   <div class="row">
     <label class="chk"><input type="checkbox" id="shuffle"> Mix up the cards</label>
     <label class="chk"><input type="checkbox" id="typing"> Type my answers</label>
@@ -156,6 +157,38 @@ h1{font-size:clamp(30px,9vw,44px);line-height:1.05;margin:8px 0 0;text-align:cen
   <h1>My sticker book</h1>
   <p class="sub">Finish a table to win its sticker. Get 3 stars to make it gold!</p>
   <div class="stk" id="stk"></div>
+</section>
+
+<style>
+.tb.locked{opacity:.55;position:relative}
+.tb.locked::after{content:"";position:absolute;top:6px;right:6px;width:16px;height:16px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='10' width='16' height='12' rx='3' fill='%231d2b4f'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3' stroke='%231d2b4f' stroke-width='3' fill='none'/%3E%3C/svg%3E")}
+.ubox{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:12px}
+.ubox p{margin:0}
+.uin{min-height:56px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:22px;font-weight:800;padding:0 14px;text-align:center;text-transform:uppercase;width:100%}
+.uin:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.umsg{min-height:24px;font-weight:800;text-align:center}
+.umsg.bad{color:var(--orange)}.umsg.good{color:var(--green)}
+.buy{display:grid;place-items:center;text-decoration:none;background:#ff5d8f}
+</style>
+<section class="screen" id="unlock">
+  <div class="top"><button class="small" id="unBack">Back</button><span></span><span></span></div>
+  <h1>Unlock all 20 tables</h1>
+  <div class="buddy"><div class="pip pipbox" id="pipUn"></div><div class="bubble">Tables ×1 to ×5 are free. Ask a grown-up to unlock ×6 to ×20!</div></div>
+  <div class="ubox" id="gate">
+    <p><b>Grown-ups only.</b> To continue, type these numbers in digits:</p>
+    <p style="font-size:24px;font-weight:800;text-align:center" id="gateWords"></p>
+    <input class="uin" id="gateIn" inputmode="numeric" autocomplete="off" aria-label="Numbers in digits">
+    <button class="btn show" id="gateOk">Continue</button>
+    <p class="umsg bad" id="gateMsg"></p>
+  </div>
+  <div class="ubox" id="grown" hidden>
+    <p>A one-off payment of <b>£2.99</b> unlocks tables ×6 to ×20 on this device. No subscription, no adverts. After paying you'll see an unlock code.</p>
+    <a class="btn buy" id="buyLink" href="https://gumroad.com/l/lezhnc" target="_blank" rel="noopener">Buy the unlock for £2.99</a>
+    <p><b>Already have a code?</b> Type it here:</p>
+    <input class="uin" id="codeIn" autocomplete="off" autocapitalize="characters" placeholder="PIP-..." aria-label="Unlock code">
+    <button class="btn knew" id="codeOk">Unlock</button>
+    <p class="umsg" id="codeMsg"></p>
+  </div>
 </section>
 
 <div id="fx" aria-hidden="true"></div>
@@ -272,8 +305,38 @@ function renderBook(){
 
 const show=id=>{for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);window.scrollTo(0,0)};
 
+/* ---- unlock ---- */
+const FREE=5,UKEY='ttf-unlock',UHASH='94d05f381602bb35246b5bcaa8ad07a274631c1763a0d65cfe168a7b971c70b3';
+let isUnlocked=false;try{isUnlocked=localStorage.getItem(UKEY)===UHASH}catch(e){}
+const unlocked=()=>isUnlocked;
+const isOpen=t=>t<=FREE||isUnlocked;
+const WORDS=['zero','one','two','three','four','five','six','seven','eight','nine'];
+let gateAns='';
+function openUnlock(){
+  gateAns=Array.from({length:3},()=>Math.floor(Math.random()*9)+1).join('');
+  $('gateWords').textContent=[...gateAns].map(d=>WORDS[d]).join('  ');
+  $('gateIn').value='';$('gateMsg').textContent='';$('codeMsg').textContent='';$('codeIn').value='';
+  $('gate').hidden=false;$('grown').hidden=true;show('unlock');
+}
+async function sha(txt){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(txt));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return ''}
+}
+async function tryCode(){
+  const c=$('codeIn').value.toUpperCase().replace(/\s+/g,'').replace(/[–—]/g,'-');
+  if(!c){$('codeMsg').className='umsg bad';$('codeMsg').textContent='Please type your code first.';return}
+  const h=await sha(c);
+  if(h===UHASH){
+    isUnlocked=true;try{localStorage.setItem(UKEY,UHASH)}catch(e){}
+    $('codeMsg').className='umsg good';$('codeMsg').textContent='Unlocked! All 20 tables are open.';
+    sndWin(3);confetti(90);renderHome();setTimeout(()=>show('home'),1800);
+  }else{
+    $('codeMsg').className='umsg bad';$('codeMsg').textContent=h?"That code doesn't look right. Check it and try again.":"Sorry, this browser can't check codes. Please open the app from its web link.";
+  }
+}
+
 function renderHome(){
-  $('grid').innerHTML=Array.from({length:20},(_,i)=>{const t=i+1,s=save.stars[t]||0;return `<button class="tb" style="--c:${COLORS[i%12]}" data-t="${t}" aria-label="${t} times table, ${s} stars">×${t}<small>${'★'.repeat(s)}</small></button>`}).join('');
+  $('grid').innerHTML=Array.from({length:20},(_,i)=>{const t=i+1,s=save.stars[t]||0,lk=!isOpen(t);return `<button class="tb${lk?' locked':''}" style="--c:${COLORS[i%12]}" data-t="${t}" aria-label="${t} times table, ${lk?'locked':s+' stars'}">×${t}<small>${'★'.repeat(s)}</small></button>`}).join('');
+  $('unlockBtn').hidden=unlocked();
   $('bookBtn').textContent=`My sticker book (${Object.keys(save.stickers||{}).length} of 20)`;
   $('shuffle').checked=save.shuffle;$('typing').checked=!!save.typing;
   $('sound').textContent='Sounds: '+(!save.sound?'off':save.arcade?'arcade':'fun');
@@ -387,7 +450,7 @@ function finish(){
   $('homeSay').textContent=pickOne(['That was fun! Which table next?','You are getting so good! Pick another table.','Let\'s play again! Pick a table.']);
 }
 
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.tb');if(b)startTable(+b.dataset.t)});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;const t=+b.dataset.t;if(isOpen(t))startTable(t);else openUnlock()});
 $('shuffle').addEventListener('change',e=>{save.shuffle=e.target.checked;store()});
 $('typing').addEventListener('change',e=>{save.typing=e.target.checked;store()});
 $('sound').addEventListener('click',()=>{if(save.sound&&!save.arcade)save.arcade=true;else if(save.sound){save.sound=false;save.arcade=false}else save.sound=true;store();renderHome();if(save.arcade)aRight(3);else fRight(1)});
@@ -401,6 +464,12 @@ $('showBtn').addEventListener('click',reveal);
 $('knew').addEventListener('click',knew);
 $('again').addEventListener('click',again);
 $('back').addEventListener('click',()=>{renderHome();show('home')});
+$('unlockBtn').addEventListener('click',openUnlock);
+$('unBack').addEventListener('click',()=>{renderHome();show('home')});
+$('gateOk').addEventListener('click',()=>{if($('gateIn').value.replace(/\D/g,'')===gateAns){$('gate').hidden=true;$('grown').hidden=false}else{$('gateMsg').textContent='Not quite. Please ask a grown-up.';$('gateIn').value=''}});
+$('gateIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('gateOk').click()});
+$('codeOk').addEventListener('click',tryCode);
+$('codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')tryCode()});
 $('bookBtn').addEventListener('click',()=>{renderBook();show('book')});
 $('bookBack').addEventListener('click',()=>{renderHome();show('home')});
 $('replay').addEventListener('click',()=>startTable(st.table));
