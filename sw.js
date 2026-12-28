@@ -1,6 +1,6 @@
 // Saves the game on the device so it works with no internet.
 // Change VERSION whenever you upload a new index.html, so phones pick up the update.
-const VERSION = 'times-tables-v4';
+const VERSION = 'times-tables-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './privacy.html'];
 
 self.addEventListener('install', e => {
