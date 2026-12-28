@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Times table flashcards</title>
+<meta name="claude:search" content="Simple times table flashcards for children on a phone. Pick a table from 1 to 20, type the answer on a big number pad or tap the card to see it, then press I knew it or Practise again. Ends with a well done screen and stars. Works offline as a single file. Finished tables earn stickers for a sticker book. A cheerful orange character called Pip cheers the child on with confetti and streaks. Sounds can be switched between fun, arcade style and off. Also called a multiplication flashcard game.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffe58a">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Times Tables">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe58a,#1b2350);--card:light-dark(#ffffff,#28336b);--ink:light-dark(#1d2b4f,#f4f6ff);--soft:light-dark(#55627f,#c3cbe8);--blue:#2f7cf6;--green:#25b061;--orange:#ff8a1f;--line:light-dark(#f0cf55,#38448a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+[hidden]{display:none!important}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.screen{display:none;min-height:100%;max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));flex-direction:column;gap:14px}
+.screen.on{display:flex}
+h1{font-size:clamp(30px,9vw,44px);line-height:1.05;margin:8px 0 0;text-align:center}
+.sub{text-align:center;color:var(--soft);margin:0;font-size:19px}
+.btn{min-height:60px;border-radius:20px;font-size:22px;font-weight:700;color:#fff;box-shadow:0 5px 0 #0003}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.buddy{display:flex;align-items:center;gap:10px}
+.pip{width:86px;flex:none}
+.pip svg{width:100%;height:auto;display:block;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.pip.happy svg{animation:jump .7s ease-out}
+.pip.sad svg{animation:wobble .7s}
+.pip.dance svg{animation:dance .8s ease-in-out infinite}
+.pip .lid{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes jump{30%{transform:translateY(-26px) scale(1.05,.95)}60%{transform:translateY(0) scale(1.1,.9)}}
+@keyframes wobble{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+@keyframes dance{25%{transform:rotate(-12deg) translateY(-8px)}75%{transform:rotate(12deg) translateY(-8px)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(0)}97%{transform:scaleY(1)}}
+.bubble{position:relative;flex:1;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 14px;font-weight:800;font-size:19px;line-height:1.25}
+.bubble::before{content:"";position:absolute;left:-12px;top:50%;margin-top:-9px;border:9px solid transparent;border-right-color:var(--line);border-left:0}
+.bubble.say{animation:pop .3s}
+#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
+#fx b{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+.tb{min-height:72px;border-radius:22px;background:var(--card);border:4px solid var(--c,var(--line));color:var(--c,var(--ink));font-size:clamp(22px,6.5vw,30px);font-weight:800;display:grid;place-content:center;gap:2px;box-shadow:0 5px 0 var(--c,var(--line))}
+.tb:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c,var(--line))}
+.tb small{font-size:15px;font-weight:700;color:var(--orange);letter-spacing:2px;min-height:18px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}
+.chk input{width:26px;height:26px;accent-color:var(--blue)}
+.small{min-height:44px;padding:0 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-weight:700;font-size:16px}
+</style>
+<section class="screen on" id="home">
+  <h1>Times table flashcards</h1>
+  <div class="buddy"><div class="pip pipbox" id="pipHome"></div><div class="bubble" id="homeSay">Hi, I'm Pip! Pick a times table and let's play.</div></div>
+  <div class="grid" id="grid"></div>
+  <button class="btn book" id="bookBtn">My sticker book</button>
+  <div class="row">
+    <label class="chk"><input type="checkbox" id="shuffle"> Mix up the cards</label>
+    <label class="chk"><input type="checkbox" id="typing"> Type my answers</label>
+    <button class="small" id="sound" aria-label="Change sounds">Sounds: fun</button>
+  </div>
+  <p class="sub" style="font-size:14px;margin-top:auto"><a href="privacy.html" style="color:inherit">Privacy policy</a></p>
+</section>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.dots i{width:12px;height:12px;border-radius:50%;background:#0002}
+.dots i.d{background:var(--green)}.dots i.now{background:var(--blue);transform:scale(1.3)}
+.count{text-align:center;font-weight:700;color:var(--soft);margin:0}
+.streak{font-weight:800;color:#fff;background:var(--orange);border-radius:99px;padding:4px 12px;font-size:16px;white-space:nowrap}
+.card.in{animation:slidein .4s cubic-bezier(.3,1.4,.5,1)}
+@keyframes slidein{from{transform:translateX(60%) rotate(8deg);opacity:0}}
+.card{flex:1;min-height:200px;border-radius:30px;background:var(--card);border:5px solid var(--c,var(--line));box-shadow:0 8px 0 var(--c,var(--line));display:grid;place-content:center;text-align:center;gap:10px;padding:20px;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.sum{font-size:clamp(64px,20vw,104px);font-weight:800;line-height:1}
+.answer{font-size:clamp(64px,20vw,104px);font-weight:800;line-height:1;color:var(--green);animation:pop .3s}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.tap{font-size:20px;color:var(--soft);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.knew{background:var(--green)}.again{background:var(--orange)}.show{background:var(--blue)}.type{background:#7a4cf0}
+.pad{display:grid;gap:10px}
+.entry{min-height:64px;border-radius:20px;background:var(--card);border:3px solid var(--blue);display:grid;place-items:center;font-size:40px;font-weight:800;letter-spacing:2px}
+.entry.empty{color:var(--soft);font-size:20px;letter-spacing:0}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.key{min-height:56px;border-radius:16px;background:var(--card);border:2px solid var(--line);font-size:28px;font-weight:800;box-shadow:0 4px 0 var(--line)}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.key.del{font-size:18px}.key.ok{background:var(--green);border-color:var(--green);color:#fff;font-size:22px;box-shadow:0 4px 0 #1a8a4a}
+.link{background:none;min-height:44px;color:var(--soft);font-weight:700;text-decoration:underline;font-size:17px}
+.wrong{color:var(--orange)!important}
+</style>
+<section class="screen" id="play">
+  <div class="top"><button class="small" id="back">Back</button><p class="count" id="count">Card 1 of 12</p><span class="streak" id="streak" hidden>0 in a row</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="buddy"><div class="pip pipbox" id="pipPlay"></div><div class="bubble" id="say" aria-live="polite">You can do it!</div></div>
+  <button class="card" id="card" aria-live="polite"><span class="sum" id="sum">3 × 4</span><span class="tap" id="tap">Tap to see the answer</span></button>
+  <div class="two" id="choice">
+    <button class="btn type" id="typeBtn">Type my answer</button>
+    <button class="btn show" id="showBtn">Show answer</button>
+  </div>
+  <div class="pad" id="pad" hidden>
+    <div class="entry empty" id="entry" aria-live="polite">Type your answer</div>
+    <div class="keys" id="keys"></div>
+    <button class="link" id="giveUp">I don't know, show me</button>
+  </div>
+  <button class="btn again" id="nextBtn" hidden>Next card</button>
+  <div class="two" id="judge" hidden>
+    <button class="btn knew" id="knew">I knew it</button>
+    <button class="btn again" id="again">Practise again</button>
+  </div>
+</section>
+
+<style>
+.done{flex:1;display:grid;place-content:center;text-align:center;gap:14px}
+.stars{font-size:64px;letter-spacing:6px;color:var(--orange);line-height:1}
+.done p{margin:0;font-size:22px;font-weight:700}
+.practice{font-size:18px!important;color:var(--soft)}
+</style>
+<section class="screen" id="end">
+  <div class="done">
+    <div class="pip pipbox dance" id="pipEnd" style="width:130px;margin:0 auto"></div>
+    <h1 id="endTitle">Well done!</h1>
+    <div class="stars" id="stars">★★★</div>
+    <p id="endText"></p>
+    <p class="practice" id="endPractise"></p>
+    <div class="newst" id="newSt" hidden></div>
+    <button class="btn knew" id="replay">Play this table again</button>
+    <button class="btn show" id="choose">Choose another table</button>
+  </div>
+</section>
+
+<style>
+.book{background:#ff5d8f}
+.stk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.slot{display:grid;justify-items:center;gap:2px;font-weight:800;font-size:15px;color:var(--soft)}
+.slot svg{width:100%;max-width:90px;height:auto}
+.slot.got svg{animation:pop .4s}
+.newst{display:grid;justify-items:center;gap:4px;font-weight:800;font-size:20px}
+.newst svg{width:110px;height:auto;animation:spin .8s cubic-bezier(.3,1.4,.5,1)}
+@keyframes spin{from{transform:scale(0) rotate(-200deg)}}
+</style>
+<section class="screen" id="book">
+  <div class="top"><button class="small" id="bookBack">Back</button><p class="count" id="bookCount">0 of 20 stickers</p><span></span></div>
+  <h1>My sticker book</h1>
+  <p class="sub">Finish a table to win its sticker. Get 3 stars to make it gold!</p>
+  <div class="stk" id="stk"></div>
+</section>
+
+<div id="fx" aria-hidden="true"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const KEY='ttf-v1';
+let save={stars:{},sound:true,shuffle:false};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+
+let ac=null;
+function ctx(){if(!save.sound)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+/* one note: frequency, start offset, length, wave, volume, optional slide-to frequency, optional low-pass filter */
+function note(f,w=0,d=.15,type='sine',v=.18,to=0,lp=0){const a=ctx();if(!a)return;try{const t=a.currentTime+w,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0008,t+d);let n=o;if(lp){const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);n=fl}n.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+/* whoosh / sparkle made from noise */
+function noise(w=0,d=.4,v=.12,from=800,to=6000){const a=ctx();if(!a)return;try{const t=a.currentTime+w,len=Math.floor(a.sampleRate*d),buf=a.createBuffer(1,len,a.sampleRate),c=buf.getChannelData(0);for(let k=0;k<len;k++)c[k]=Math.random()*2-1;const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();src.buffer=buf;fl.type='bandpass';fl.Q.value=4;fl.frequency.setValueAtTime(from,t);fl.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.3);g.gain.exponentialRampToValueAtTime(.0008,t+d);src.connect(fl).connect(g).connect(a.destination);src.start(t);src.stop(t+d)}catch(e){}}
+const tone=(f,d=.15,w=0)=>note(f,w,d,'sine',.16);
+const semi=(f,n)=>f*Math.pow(2,n/12);
+/* right answer: a bright rising arpeggio that starts higher the longer the streak */
+function fRight(streak){
+  const base=semi(523,Math.min(streak-1,10));
+  [0,4,7,12].forEach((n,k)=>{note(semi(base,n),k*.07,.22,'triangle',.2);note(semi(base,n+12),k*.07,.12,'sine',.06)});
+  noise(.22,.25,.05,4000,9000);
+}
+/* every third in a row: level-up fanfare with a whoosh */
+function fLevel(){
+  noise(0,.45,.14,400,7000);
+  [[523,0],[659,.12],[784,.24],[1047,.36]].forEach(([f,w])=>{note(f,w+.1,.3,'square',.07,0,2500);note(f/2,w+.1,.3,'triangle',.12)});
+  [1047,1319,1568].forEach(f=>note(f,.62,.7,'triangle',.11));
+  [2093,2637,3136,2637,3136].forEach((f,k)=>note(f,.7+k*.06,.12,'sine',.05));
+}
+/* wrong answer: a funny falling wah-wah-waah */
+function fWrong(){
+  [[392,370],[370,349],[349,330]].forEach(([f,to],k)=>note(f,k*.28,.26,'sawtooth',.11,to,900));
+  note(330,.84,.75,'sawtooth',.12,233,700);
+  note(110,.84,.6,'sine',.12,82);
+}
+/* finished a table: a big victory tune, or a gentle "keep going" tune */
+function fWin(stars){
+  if(stars>=2){
+    noise(0,.5,.12,300,8000);
+    [[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.35],[784,.82,.12],[1047,.95,.6]].forEach(([f,w,d])=>{note(f,w,d,'square',.07,0,3000);note(f/2,w,d,'triangle',.12)});
+    [1319,1568,2093].forEach(f=>note(f,.95,.9,'triangle',.08));
+    for(let k=0;k<8;k++)note(semi(2093,[0,4,7,12][k%4]),1.2+k*.07,.12,'sine',.05);
+  }else{
+    [[392,0],[440,.2],[494,.4],[523,.6]].forEach(([f,w])=>note(f,w,.35,'triangle',.14));
+  }
+}
+/* ---- arcade style: original 16-bit fighting-game flavour ---- */
+function hit(w=0,big=1){noise(w,.12*big,.22,1800,300);note(160,w,.18*big,'sine',.35,45)}
+function gong(w=0,d=2.2){[110,156,198,262,331].forEach((f,k)=>note(f,w,d-k*.25,'sine',.12/(k+1)));noise(w,.3,.08,600,200)}
+function zap(w=0){note(180,w,.45,'sawtooth',.07,1800,3000);note(360,w+.05,.4,'square',.05,2400,4000)}
+function aRight(streak){
+  hit(0,1);
+  const n=Math.min(streak,5);
+  for(let k=0;k<n;k++)note(semi(440,k*3+Math.min(streak,8)),.06+k*.06,.09,'square',.07,0,3500);
+}
+function aLevel(){gong(0,2);zap(.05);hit(.45,1.4);[0,7,12].forEach((m,k)=>note(semi(220,m),.55+k*.1,.4,'square',.08,0,2500))}
+function aWrong(){hit(0,2);note(180,.1,.7,'square',.09,55,600);note(90,.1,.8,'sawtooth',.08,40,400)}
+function aWin(stars){
+  if(stars>=2){gong(0,2.6);hit(0,1.5);[[220,.3],[262,.45],[330,.6],[440,.75],[392,1.05],[440,1.2]].forEach(([f,w],k)=>{note(f,w,k===5?.8:.14,'square',.08,0,3000);note(f/2,w,k===5?.8:.14,'sawtooth',.06,0,1200)});zap(1.2)}
+  else{gong(0,1.6);[[220,.3],[247,.55],[262,.8]].forEach(([f,w])=>note(f,w,.4,'square',.07,0,2000))}
+}
+function sndRight(s){save.arcade?aRight(s):fRight(s)}
+function sndLevelUp(){save.arcade?aLevel():fLevel()}
+function sndWrong(){save.arcade?aWrong():fWrong()}
+function sndWin(st){save.arcade?aWin(st):fWin(st)}
+
+const PIP=`<svg viewBox="0 0 100 104" aria-hidden="true">
+<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa64a"/><stop offset="1" stop-color="#f2711c"/></linearGradient></defs>
+<path d="M36 16q-6-10-12-12" stroke="#c9560f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="23" cy="4" r="5" fill="#ffd23f"/>
+<path d="M64 16q6-10 12-12" stroke="#c9560f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="77" cy="4" r="5" fill="#ffd23f"/>
+<ellipse cx="50" cy="100" rx="30" ry="4" fill="#0002"/>
+<ellipse cx="34" cy="96" rx="9" ry="5" fill="#c9560f"/><ellipse cx="66" cy="96" rx="9" ry="5" fill="#c9560f"/>
+<path d="M50 14C24 14 10 34 10 58c0 24 16 38 40 38s40-14 40-38C90 34 76 14 50 14z" fill="url(#pg)"/>
+<path d="M76 30c6 8 8 16 7 24" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".5"/>
+<ellipse cx="50" cy="72" rx="22" ry="18" fill="#ffe3b8"/>
+<circle cx="37" cy="48" r="10" fill="#fff"/><circle cx="63" cy="48" r="10" fill="#fff"/>
+<circle cx="39" cy="50" r="5" fill="#1d2b4f"/><circle cx="61" cy="50" r="5" fill="#1d2b4f"/>
+<circle cx="41" cy="48" r="1.8" fill="#fff"/><circle cx="63" cy="48" r="1.8" fill="#fff"/>
+<rect class="lid" x="26" y="38" width="22" height="20" rx="10" fill="#ff9a3c"/><rect class="lid" x="52" y="38" width="22" height="20" rx="10" fill="#ff9a3c"/>
+<circle cx="26" cy="62" r="5" fill="#ff6b8a" opacity=".55"/><circle cx="74" cy="62" r="5" fill="#ff6b8a" opacity=".55"/>
+<path d="M40 64q10 10 20 0" stroke="#1d2b4f" stroke-width="3.5" fill="#c9304a" stroke-linecap="round"/>
+</svg>`;
+document.querySelectorAll('.pipbox').forEach((b,i)=>b.innerHTML=PIP.replaceAll('pg','pg'+i));
+const COLORS=['#ff5d8f','#2f7cf6','#25b061','#ff8a1f','#7a4cf0','#00a8a8','#e5484d','#3fa34d','#d6409f','#0c8ce9','#f5a300','#8e4ec6'];
+function mood(m){const p=$('pipPlay');p.classList.remove('happy','sad');void p.offsetWidth;if(m)p.classList.add(m)}
+function say(t,m){const s=$('say');s.textContent=t;s.classList.remove('say');void s.offsetWidth;s.classList.add('say');mood(m)}
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+function confetti(n){
+  const fx=$('fx');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  fx.insertAdjacentHTML('beforeend',Array.from({length:n},()=>`<b style="left:${Math.random()*100}%;background:${pickOne(COLORS)};animation-delay:${Math.random()*.5}s;animation-duration:${1.4+Math.random()}s"></b>`).join(''));
+  setTimeout(()=>{for(const b of [...fx.children].slice(0,n))b.remove()},3000);
+}
+const CHEERS=['Yes! Brilliant!','Super star!','Wow, you are clever!','Amazing!','You got it!','Fantastic!','High five!','Great job!'];
+const COMFORT=["Nearly! We'll try it again soon.","That's OK. Practice makes perfect!","Good try! You'll get it next time.","Keep going, you're learning!"];
+const READY=['You can do it!','What do you think?','Think hard...','Say it out loud!','Ready? Go!'];
+
+function sticker(t,kind,uid){
+  const c=COLORS[(t-1)%12],g=kind==='gold';
+  if(!kind)return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="8 7" opacity=".45"/><text x="50" y="60" text-anchor="middle" font-size="28" font-weight="800" fill="currentColor" opacity=".5">×${t}</text></svg>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="sg${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g?'#fff3a0':'#ffffff'}"/><stop offset="1" stop-color="${g?'#e0a400':'#e8e8f0'}"/></linearGradient></defs>
+  <circle cx="50" cy="53" r="45" fill="#0002"/><circle cx="50" cy="50" r="45" fill="url(#sg${uid})"/><circle cx="50" cy="50" r="37" fill="${c}"/>
+  <path d="M50 19l7.6 15.4 17 2.5-12.3 12 2.9 16.9L50 57.8l-15.2 8 2.9-16.9-12.3-12 17-2.5z" fill="${g?'#ffd23f':'#ffffff'}" opacity="${g?1:.35}"/>
+  <text x="50" y="80" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" stroke="${c}" stroke-width="1">×${t}</text>
+  <path d="M24 30a32 32 0 0 1 18-14" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/></svg>`;
+}
+function renderBook(){
+  const got=Object.keys(save.stickers||{}).length;
+  $('bookCount').textContent=`${got} of 20 stickers`;
+  $('stk').innerHTML=Array.from({length:20},(_,i)=>{const t=i+1,k=(save.stickers||{})[t];return `<div class="slot${k?' got':''}">${sticker(t,k,'b'+t)}<span>${k==='gold'?'Gold!':k?'Got it':''}</span></div>`}).join('');
+}
+
+const show=id=>{for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);window.scrollTo(0,0)};
+
+function renderHome(){
+  $('grid').innerHTML=Array.from({length:20},(_,i)=>{const t=i+1,s=save.stars[t]||0;return `<button class="tb" style="--c:${COLORS[i%12]}" data-t="${t}" aria-label="${t} times table, ${s} stars">×${t}<small>${'★'.repeat(s)}</small></button>`}).join('');
+  $('bookBtn').textContent=`My sticker book (${Object.keys(save.stickers||{}).length} of 20)`;
+  $('shuffle').checked=save.shuffle;$('typing').checked=!!save.typing;
+  $('sound').textContent='Sounds: '+(!save.sound?'off':save.arcade?'arcade':'fun');
+}
+
+let st={table:2,deck:[],total:12,doneCount:0,firstTry:0,missed:new Set(),seen:new Set(),open:false};
+
+function startTable(t){
+  st.table=t;
+  st.deck=Array.from({length:12},(_,i)=>i+1);
+  if(save.shuffle)st.deck.sort(()=>Math.random()-.5);
+  st.doneCount=0;st.firstTry=0;st.missed=new Set();st.streak=0;st.best=0;
+  $('card').style.setProperty('--c',COLORS[(t-1)%12]);
+  show('play');nextCard();
+  say(`Let's do the ${t} times table!`,'happy');
+}
+
+function nextCard(){
+  if(!st.deck.length){finish();return}
+  st.open=false;
+  const b=st.deck[0];
+  $('sum').textContent=`${st.table} × ${b}`;
+  $('tap').textContent='Tap to see the answer';
+  $('tap').className='tap';
+  st.typed='';drawEntry();
+  $('judge').hidden=true;$('nextBtn').hidden=true;
+  $('pad').hidden=!save.typing;$('choice').hidden=!!save.typing;
+  $('tap').textContent=save.typing?'Type the answer below':'Tap to see the answer';
+  const c=$('card');c.classList.remove('in');void c.offsetWidth;c.classList.add('in');
+  $('streak').hidden=st.streak<2;$('streak').textContent=`${st.streak} in a row`;
+  $('count').textContent=`Card ${Math.min(st.doneCount+1,12)} of 12`;
+  $('dots').innerHTML=Array.from({length:12},(_,i)=>`<i class="${i<st.doneCount?'d':i===st.doneCount?'now':''}"></i>`).join('');
+}
+
+function reveal(){
+  if(st.open)return;
+  st.open=true;
+  const b=st.deck[0];
+  $('tap').textContent=st.table*b;
+  $('tap').className='answer';
+  $('choice').hidden=true;$('pad').hidden=true;$('judge').hidden=false;
+  note(880,0,.15,'triangle',.12);note(1320,.08,.2,'sine',.08);say('Did you know it?');
+}
+
+/* typing an answer */
+$('keys').innerHTML=['1','2','3','4','5','6','7','8','9','Delete','0','Check'].map(k=>`<button class="key${k==='Delete'?' del':k==='Check'?' ok':''}" data-k="${k}">${k}</button>`).join('');
+function drawEntry(){const e=$('entry');e.textContent=st.typed||'Type your answer';e.classList.toggle('empty',!st.typed)}
+function press(k){
+  if(st.open)return;
+  if(k==='Delete')st.typed=st.typed.slice(0,-1);
+  else if(k==='Check')return check();
+  else if(st.typed.length<3)st.typed+=k;
+  note(k==='Delete'?300:660+(+k||0)*30,0,.06,'triangle',.08);drawEntry();
+}
+function check(){
+  if(!st.typed){$('entry').textContent='Press the numbers first';return}
+  const b=st.deck[0],ans=st.table*b;
+  st.open=true;$('pad').hidden=true;
+  if(+st.typed===ans){
+    $('tap').textContent='Correct! '+ans;$('tap').className='answer';
+    setTimeout(knew,1300);
+    cheer();
+  }else{
+    $('tap').textContent=`Not quite. It is ${ans}`;$('tap').className='answer wrong';
+    sndWrong();st.missed.add(b);st.streak=0;
+    say(pickOne(COMFORT),'sad');
+    $('nextBtn').hidden=false;
+  }
+}
+function startTyping(){save.typing=true;store();$('choice').hidden=true;$('pad').hidden=false;$('tap').textContent='Type the answer below'}
+
+function cheer(){
+  st.cheered=true;st.streak++;st.best=Math.max(st.best,st.streak);
+  sndRight(st.streak);
+  const big=st.streak>=3&&st.streak%3===0;
+  if(big){setTimeout(sndLevelUp,320);confetti(40);say(`${st.streak} in a row! You're on a roll!`,'happy')}
+  else{confetti(14);say(pickOne(CHEERS),'happy')}
+}
+function knew(){
+  const b=st.deck.shift();
+  if(!st.missed.has(b))st.firstTry++;
+  if(!st.cheered)cheer();st.cheered=false;
+  st.doneCount++;
+  nextCard();
+}
+function again(){
+  const b=st.deck.shift();
+  if(!st.missed.has(b)||$('nextBtn').hidden){st.streak=0;sndWrong();say(pickOne(COMFORT),'sad')}
+  else say(pickOne(READY));
+  st.missed.add(b);
+  const at=Math.min(st.deck.length,3);
+  st.deck.splice(at,0,b);
+  nextCard();
+}
+
+function finish(){
+  const n=st.firstTry,stars=n===12?3:n>=9?2:1;
+  if(stars>(save.stars[st.table]||0)){save.stars[st.table]=stars;store()}
+  $('endTitle').textContent=n===12?'Perfect!':'Well done!';
+  $('stars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('endText').textContent=`You knew ${n} of 12 cards the first time.`+(st.best>=3?` Best run: ${st.best} in a row!`:'');
+  const m=[...st.missed].sort((a,b)=>a-b).map(b=>`${st.table} × ${b} = ${st.table*b}`);
+  $('endPractise').textContent=m.length?'Keep practising: '+m.join(',  '):'You know the whole '+st.table+' times table!';
+  sndWin(stars);
+  save.stickers=save.stickers||{};
+  const kind=stars===3?'gold':'normal',had=save.stickers[st.table];
+  const isNew=!had||(had!=='gold'&&kind==='gold');
+  if(isNew){save.stickers[st.table]=kind;store();$('newSt').innerHTML=sticker(st.table,kind,'n')+`<span>${kind==='gold'?'Gold sticker!':'New sticker!'} Find it in your sticker book.</span>`}
+  $('newSt').hidden=!isNew;
+  renderHome();show('end');confetti(90);setTimeout(()=>confetti(60),900);
+  $('homeSay').textContent=pickOne(['That was fun! Which table next?','You are getting so good! Pick another table.','Let\'s play again! Pick a table.']);
+}
+
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.tb');if(b)startTable(+b.dataset.t)});
+$('shuffle').addEventListener('change',e=>{save.shuffle=e.target.checked;store()});
+$('typing').addEventListener('change',e=>{save.typing=e.target.checked;store()});
+$('sound').addEventListener('click',()=>{if(save.sound&&!save.arcade)save.arcade=true;else if(save.sound){save.sound=false;save.arcade=false}else save.sound=true;store();renderHome();if(save.arcade)aRight(3);else fRight(1)});
+$('card').addEventListener('click',()=>{if(!save.typing)reveal()});
+$('typeBtn').addEventListener('click',startTyping);
+$('keys').addEventListener('click',e=>{const k=e.target.closest('.key');if(k)press(k.dataset.k)});
+$('giveUp').addEventListener('click',()=>{st.open=false;reveal()});
+$('nextBtn').addEventListener('click',again);
+document.addEventListener('keydown',e=>{if(!$('play').classList.contains('on')||$('pad').hidden)return;if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('Delete');else if(e.key==='Enter')press('Check')});
+$('showBtn').addEventListener('click',reveal);
+$('knew').addEventListener('click',knew);
+$('again').addEventListener('click',again);
+$('back').addEventListener('click',()=>{renderHome();show('home')});
+$('bookBtn').addEventListener('click',()=>{renderBook();show('book')});
+$('bookBack').addEventListener('click',()=>{renderHome();show('home')});
+$('replay').addEventListener('click',()=>startTable(st.table));
+$('choose').addEventListener('click',()=>show('home'));
+
+renderHome();
+}
+</script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
